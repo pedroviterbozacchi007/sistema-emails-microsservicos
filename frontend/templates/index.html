@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Email Corporativo</title>
+  <style>
+    :root {
+      --blue:    #2563eb;
+      --blue-d:  #1d4ed8;
+      --blue-l:  #eff6ff;
+      --green:   #16a34a;
+      --red:     #dc2626;
+      --yellow:  #d97706;
+      --gray-50: #f9fafb;
+      --gray-100:#f3f4f6;
+      --gray-200:#e5e7eb;
+      --gray-400:#9ca3af;
+      --gray-600:#4b5563;
+      --gray-900:#111827;
+      --radius:  10px;
+      --shadow:  0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      color: #fff;
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(37,99,235,.4);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .logo-icon { font-size: 22px; }
+    .instance-badge {
+      background: rgba(255,255,255,.2);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: .3px;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+    @media(max-width:700px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-200);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 20px; }
+
+    /* ── Status panel ── */
+    .status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 14px;
+    }
+    .status-item:last-child { border-bottom: none; }
+    .status-label { color: var(--gray-600); display: flex; align-items: center; gap: 8px; }
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      display: inline-block;
+      transition: background .3s;
+    }
+    .dot.ok     { background: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+    .dot.err    { background: var(--red);   box-shadow: 0 0 0 3px rgba(220,38,38,.15); }
+    .dot.warn   { background: var(--yellow);}
+    .status-val { font-weight: 600; font-size: 13px; }
+
+    .queue-count {
+      background: var(--blue-l);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .link-btn {
+      display: block;
+      margin-top: 16px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      transition: background .15s;
+    }
+    .link-btn:hover { background: var(--blue-l); }
+
+    /* ── Form ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+    input, textarea {
+      border: 1.5px solid var(--gray-200);
+      border-radius: 7px;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--gray-900);
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+      background: var(--gray-50);
+    }
+    input:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 180px; }
+
+    /* ── Send button ── */
+    .btn-send {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background .15s, transform .1s;
+    }
+    .btn-send:hover:not(:disabled)  { background: var(--blue-d); }
+    .btn-send:active:not(:disabled) { transform: scale(.98); }
+    .btn-send:disabled { opacity: .6; cursor: not-allowed; }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── History ── */
+    #history { margin-top: 20px; }
+    .email-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      animation: slideIn .2s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; } }
+    .email-item:last-child { border-bottom: none; }
+    .email-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .email-icon.sent { background: #dcfce7; }
+    .email-icon.err  { background: #fee2e2; }
+    .email-meta { flex: 1; }
+    .email-to   { font-weight: 600; font-size: 14px; }
+    .email-subj { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+    .email-time { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+    .empty-state {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 28px;
+      font-size: 14px;
+    }
+
+    /* ── Toast ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+    }
+    .toast {
+      min-width: 280px;
+      max-width: 380px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn .25s ease;
+    }
+    .toast.success { background: var(--green); }
+    .toast.error   { background: var(--red);   }
+    @keyframes toastIn  { from { opacity:0; transform:translateX(30px); } }
+    @keyframes toastOut { to   { opacity:0; transform:translateX(30px); } }
+
+    /* ── Html hint ── */
+    .hint { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <span class="logo-icon">📧</span>
+    Sistema de Email Corporativo
+  </div>
+  <span class="instance-badge">Instância: {{ instance_id }}</span>
+</header>
+
+<!-- ── Layout ── -->
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside>
+    <div class="card">
+      <div class="card-header">⚡ Status dos Serviços</div>
+      <div class="card-body" style="padding:14px 20px;">
+
+        <div class="status-item">
+          <span class="status-label"><span class="dot" id="dot-zk"></span>ZooKeeper</span>
+          <span class="status-val" id="val-zk">–</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label"><span class="dot" id="dot-rmq"></span>RabbitMQ</span>
+          <span class="status-val" id="val-rmq">–</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">📬 Fila</span>
+          <span class="queue-count" id="val-queue">–</span>
+        </div>
+
+        <a href="http://localhost:8025" target="_blank" class="link-btn" style="margin-top:20px;">
+          📥 Abrir MailHog
+        </a>
+        <a href="http://localhost:15672" target="_blank" class="link-btn" style="margin-top:8px;">
+          🐇 RabbitMQ Dashboard
+        </a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header">📊 Estatísticas</div>
+      <div class="card-body" style="padding:14px 20px;">
+        <div class="status-item">
+          <span class="status-label">Emails enviados</span>
+          <span class="status-val" id="sent-count">0</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Erros</span>
+          <span class="status-val" id="err-count" style="color:var(--red)">0</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main>
+    <!-- Compose -->
+    <div class="card">
+      <div class="card-header">✍️ Compor Email</div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="from">De (remetente)</label>
+            <input id="from" type="email" placeholder="remetente@empresa.com" value="sistema@empresa.com">
+          </div>
+          <div class="form-group">
+            <label for="to">Para (destinatário) *</label>
+            <input id="to" type="email" placeholder="destinatario@exemplo.com" required>
+          </div>
+          <div class="form-group full">
+            <label for="subject">Assunto *</label>
+            <input id="subject" type="text" placeholder="Assunto do email" required>
+          </div>
+          <div class="form-group full">
+            <label for="body">Mensagem *</label>
+            <textarea id="body" placeholder="Escreva a mensagem aqui. HTML é suportado!&#10;&#10;Exemplo:&#10;&lt;b&gt;Texto em negrito&lt;/b&gt;&#10;&lt;p style=&quot;color:red&quot;&gt;Parágrafo colorido&lt;/p&gt;"></textarea>
+            <p class="hint">💡 HTML é suportado — ex: <code>&lt;b&gt;negrito&lt;/b&gt;</code>, <code>&lt;a href="..."&gt;link&lt;/a&gt;</code></p>
+          </div>
+        </div>
+
+        <button class="btn-send" id="btn-send" onclick="sendEmail()">
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-text">📤 Enviar Email</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card" id="history">
+      <div class="card-header">📋 Histórico de Envios</div>
+      <div id="history-list">
+        <div class="empty-state">Nenhum email enviado ainda.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── Toast container ── -->
+<div id="toast-container"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let sentCount = 0, errCount = 0;
+  const history = [];
+
+  // ── Status polling ─────────────────────────────────────────────────────────
+  async function pollStatus() {
+    try {
+      const r = await fetch('/api/status');
+      const d = await r.json();
+
+      const zkOk  = d.zookeeper === 'connected';
+      const rmqOk = d.rabbitmq  === 'connected';
+
+      setDot('dot-zk',  zkOk  ? 'ok' : 'err');
+      setDot('dot-rmq', rmqOk ? 'ok' : 'err');
+      setText('val-zk',    zkOk  ? 'OK' : 'ERRO');
+      setText('val-rmq',   rmqOk ? 'OK' : 'ERRO');
+      setText('val-queue', d.queue_messages ?? '–');
+    } catch {
+      setDot('dot-zk',  'err');
+      setDot('dot-rmq', 'err');
+    }
+  }
+
+  function setDot(id, cls) {
+    const el = document.getElementById(id);
+    el.className = 'dot ' + cls;
+  }
+  function setText(id, val) {
+    document.getElementById(id).textContent = val;
+  }
+
+  pollStatus();
+  setInterval(pollStatus, 8000);
+
+  // ── Send email ─────────────────────────────────────────────────────────────
+  async function sendEmail() {
+    const to      = document.getElementById('to').value.trim();
+    const from    = document.getElementById('from').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const body    = document.getElementById('body').value.trim();
+
+    if (!to || !subject || !body) {
+      toast('Preencha os campos obrigatórios (Para, Assunto e Mensagem).', 'error');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const r = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to, from, subject, body }),
+      });
+      const d = await r.json();
+
+      if (r.ok) {
+        sentCount++;
+        setText('sent-count', sentCount);
+        addHistory({ to, subject, ok: true });
+        toast(`✅ Email para ${to} enfileirado com sucesso!`, 'success');
+        clearForm();
+      } else {
+        errCount++;
+        setText('err-count', errCount);
+        addHistory({ to, subject, ok: false });
+        toast('❌ ' + (d.error || 'Erro ao enviar email.'), 'error');
+      }
+    } catch (e) {
+      errCount++;
+      setText('err-count', errCount);
+      toast('❌ Erro de rede: ' + e.message, 'error');
+    } finally {
+      setLoading(false);
+      pollStatus();
+    }
+  }
+
+  function clearForm() {
+    document.getElementById('to').value = '';
+    document.getElementById('subject').value = '';
+    document.getElementById('body').value = '';
+  }
+
+  function setLoading(loading) {
+    const btn     = document.getElementById('btn-send');
+    const spinner = document.getElementById('spinner');
+    const text    = document.getElementById('btn-text');
+    btn.disabled          = loading;
+    spinner.style.display = loading ? 'block' : 'none';
+    text.textContent      = loading ? 'Enviando…' : '📤 Enviar Email';
+  }
+
+  // ── History ────────────────────────────────────────────────────────────────
+  function addHistory({ to, subject, ok }) {
+    const now  = new Date().toLocaleTimeString('pt-BR');
+    history.unshift({ to, subject, ok, time: now });
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    if (!history.length) {
+      list.innerHTML = '<div class="empty-state">Nenhum email enviado ainda.</div>';
+      return;
+    }
+    list.innerHTML = history.map(e => `
+      <div class="email-item">
+        <div class="email-icon ${e.ok ? 'sent' : 'err'}">${e.ok ? '✅' : '❌'}</div>
+        <div class="email-meta">
+          <div class="email-to">${e.to}</div>
+          <div class="email-subj">${e.subject}</div>
+          <div class="email-time">${e.time}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  function toast(msg, type = 'success') {
+    const el  = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    const c = document.getElementById('toast-container');
+    c.appendChild(el);
+    setTimeout(() => {
+      el.style.animation = 'toastOut .3s ease forwards';
+      setTimeout(() => el.remove(), 300);
+    }, 4000);
+  }
+
+  // ── Enter to send ──────────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') sendEmail();
+  });
+</script>
+</body>
+</html>
